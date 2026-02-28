@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌟 Leer & Speel - Groep 5</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFD93D;
+    --orange: #FF6B35;
+    --pink: #FF4081;
+    --blue: #4FC3F7;
+    --green: #69F0AE;
+    --purple: #CE93D8;
+    --dark: #1A1A2E;
+    --card: #16213E;
+    --text: #E8EAF6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(circle at 20% 20%, rgba(78, 195, 247, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(255, 107, 53, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(206, 147, 216, 0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; }
+
+  /* ===== HEADER ===== */
+  header {
+    text-align: center;
+    padding: 30px 20px 20px;
+  }
+
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    background: linear-gradient(135deg, var(--yellow), var(--orange), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .stars-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .score-badge {
+    background: linear-gradient(135deg, var(--yellow), var(--orange));
+    color: var(--dark);
+    font-size: 1rem;
+    font-weight: 800;
+    padding: 6px 18px;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+  }
+
+  /* ===== NAV TABS ===== */
+  .nav-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tab-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .tab-btn:hover::after { opacity: 0.15; }
+  .tab-btn:hover { transform: translateY(-3px) scale(1.05); }
+  .tab-btn:active { transform: scale(0.95); }
+
+  .tab-btn.geld { background: linear-gradient(135deg, #FFD93D, #FF6B35); color: var(--dark); }
+  .tab-btn.tijd { background: linear-gradient(135deg, #4FC3F7, #7C4DFF); color: white; }
+  .tab-btn.maten { background: linear-gradient(135deg, #69F0AE, #00BCD4); color: var(--dark); }
+
+  .tab-btn.active {
+    box-shadow: 0 6px 25px rgba(255,255,255,0.3);
+    transform: translateY(-4px) scale(1.08);
+  }
+
+  /* ===== SECTIONS ===== */
+  .section { display: none; padding: 10px 20px 40px; max-width: 900px; margin: 0 auto; }
+  .section.active { display: block; animation: fadeSlide 0.4s ease; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .section-header h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    margin-bottom: 6px;
+  }
+
+  .section-header p { color: #9E9EB8; font-size: 1rem; }
+
+  /* ===== GAME CARD ===== */
+  .game-card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 28px;
+    margin-bottom: 20px;
+    border: 2px solid rgba(255,255,255,0.07);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .game-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+
+  .game-card.geld-card::before { background: linear-gradient(90deg, var(--yellow), var(--orange)); }
+  .game-card.tijd-card::before { background: linear-gradient(90deg, var(--blue), var(--purple)); }
+  .game-card.maten-card::before { background: linear-gradient(90deg, var(--green), var(--blue)); }
+
+  .game-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* ===== QUIZ ===== */
+  .quiz-question {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.5;
+    background: rgba(255,255,255,0.05);
+    padding: 16px 20px;
+    border-radius: 16px;
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .quiz-btn {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 14px 16px;
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 16px;
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: center;
+  }
+
+  .quiz-btn:hover:not(:disabled) {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.3);
+    transform: scale(1.03);
+  }
+
+  .quiz-btn.correct {
+    background: rgba(105, 240, 174, 0.25);
+    border-color: var(--green);
+    color: var(--green);
+    animation: pop 0.4s ease;
+  }
+
+  .quiz-btn.wrong {
+    background: rgba(255, 64, 129, 0.2);
+    border-color: var(--pink);
+    color: var(--pink);
+    animation: shake 0.4s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  .feedback {
+    text-align: center;
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    min-height: 48px;
+  }
+
+  .feedback.correct { background: rgba(105, 240, 174, 0.15); color: var(--green); }
+  .feedback.wrong { background: rgba(255, 64, 129, 0.15); color: var(--pink); }
+
+  .next-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    margin-top: 16px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    transition: all 0.3s;
+  }
+
+  .geld-next { background: linear-gradient(135deg, var(--yellow), var(--orange)); color: var(--dark); }
+  .tijd-next { background: linear-gradient(135deg, var(--blue), var(--purple)); color: white; }
+  .maten-next { background: linear-gradient(135deg, var(--green), var(--blue)); color: var(--dark); }
+
+  .next-btn:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+
+  /* ===== CLOCK ===== */
+  .clock-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .analog-clock {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #1E3A5F, #0D1B2A);
+    border: 6px solid var(--blue);
+    position: relative;
+    box-shadow: 0 0 30px rgba(79,195,247,0.3), inset 0 0 20px rgba(0,0,0,0.5);
+  }
+
+  .clock-center {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: var(--yellow);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+  }
+
+  .clock-hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: bottom center;
+    border-radius: 4px;
+  }
+
+  .hour-hand {
+    width: 6px;
+    height: 55px;
+    margin-left: -3px;
+    background: var(--text);
+  }
+
+  .minute-hand {
+    width: 4px;
+    height: 75px;
+    margin-left: -2px;
+    background: var(--blue);
+  }
+
+  .clock-number {
+    position: absolute;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.7);
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .clock-options {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .clock-opt-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    padding: 10px 20px;
+    border: 2px solid rgba(79,195,247,0.3);
+    border-radius: 50px;
+    background: rgba(79,195,247,0.1);
+    color: var(--blue);
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .clock-opt-btn:hover:not(:disabled) {
+    background: rgba(79,195,247,0.2);
+    transform: scale(1.05);
+  }
+
+  .clock-opt-btn.correct { background: rgba(105,240,174,0.2); border-color: var(--green); color: var(--green); }
+  .clock-opt-btn.wrong { background: rgba(255,64,129,0.2); border-color: var(--pink); color: var(--pink); }
+
+  /* ===== DRAG & DROP COINS ===== */
+  .coins-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 16px;
+    margin-bottom: 16px;
+    min-height: 80px;
+  }
+
+  .coin {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    cursor: grab;
+    font-size: 0.85rem;
+    font-weight: 900;
+    transition: transform 0.2s, box-shadow 0.2s;
+    user-select: none;
+    border: 3px solid rgba(255,255,255,0.2);
+    position: relative;
+  }
+
+  .coin:hover { transform: scale(1.15) rotate(5deg); }
+  .coin:active { cursor: grabbing; transform: scale(0.95); }
+
+  .coin.c1 { background: radial-gradient(circle, #C8A93E, #8B6914); color: #fff; box-shadow: 0 4px 15px rgba(200,169,62,0.5); }
+  .coin.c2 { background: radial-gradient(circle, #C8A93E, #8B6914); color: #fff; box-shadow: 0 4px 15px rgba(200,169,62,0.5); }
+  .coin.c5 { background: radial-gradient(circle, #D4A843, #9B7420); color: #fff; box-shadow: 0 4px 15px rgba(212,168,67,0.5); }
+  .coin.c10 { background: radial-gradient(circle, #A8A8A8, #686868); color: #fff; box-shadow: 0 4px 15px rgba(168,168,168,0.4); }
+  .coin.c20 { background: radial-gradient(circle, #A8A8A8, #686868); color: #fff; box-shadow: 0 4px 15px rgba(168,168,168,0.4); }
+  .coin.c50 { background: radial-gradient(circle, #D4A843, #9B7420); color: #fff; box-shadow: 0 4px 15px rgba(212,168,67,0.5); }
+  .coin.c100 { background: radial-gradient(circle, #C0C0C0, #808080); color: #fff; box-shadow: 0 4px 15px rgba(192,192,192,0.4); }
+  .coin.c200 { background: radial-gradient(circle, #C0C0C0, #808080); color: #fff; box-shadow: 0 4px 15px rgba(192,192,192,0.4); }
+
+  .drop-zone {
+    border: 3px dashed rgba(255,211,61,0.5);
+    border-radius: 16px;
+    padding: 16px;
+    min-height: 80px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+    background: rgba(255,211,61,0.04);
+    margin-bottom: 12px;
+  }
+
+  .drop-zone.dragover {
+    background: rgba(255,211,61,0.12);
+    border-color: var(--yellow);
+  }
+
+  .drop-zone-label {
+    color: rgba(255,211,61,0.5);
+    font-size: 0.9rem;
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  .total-display {
+    text-align: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+    color: var(--yellow);
+  }
+
+  /* ===== MATEN RULER ===== */
+  .ruler-visual {
+    background: linear-gradient(135deg, #8B4513, #D2691E);
+    border-radius: 8px;
+    padding: 12px 20px;
+    margin: 16px 0;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+
+  .ruler-marks {
+    display: flex;
+    align-items: flex-end;
+    gap: 0;
+    height: 40px;
+  }
+
+  .ruler-mark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+
+  .ruler-mark .tick {
+    background: rgba(255,255,255,0.7);
+    width: 1px;
+  }
+
+  .ruler-mark .tick.big { height: 24px; }
+  .ruler-mark .tick.small { height: 12px; }
+
+  .ruler-mark .num {
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.8);
+    margin-top: 2px;
+  }
+
+  /* ===== PROGRESS & STARS ===== */
+  .star-burst {
+    display: inline-block;
+    animation: starPop 0.5s ease-in-out;
+  }
+
+  @keyframes starPop {
+    0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+    70% { transform: scale(1.3) rotate(5deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-wrap {
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    height: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.6s ease;
+    background: linear-gradient(90deg, var(--green), var(--blue));
+  }
+
+  /* ===== WEIGHT BALANCE ===== */
+  .balance-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 16px 0;
+  }
+
+  .balance-beam {
+    width: 200px;
+    height: 8px;
+    background: linear-gradient(90deg, #8B8B8B, #C0C0C0);
+    border-radius: 4px;
+    position: relative;
+    transition: transform 0.5s ease;
+  }
+
+  .balance-pans {
+    display: flex;
+    justify-content: space-between;
+    width: 260px;
+  }
+
+  .balance-pan {
+    width: 80px;
+    height: 60px;
+    background: rgba(192,192,192,0.15);
+    border: 2px solid rgba(192,192,192,0.4);
+    border-radius: 0 0 40px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 520px) {
+    .quiz-options { grid-template-columns: 1fr; }
+    .game-card { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <h1>🌟 Leer & Speel!</h1>
+    <p style="color: #9E9EB8; margin-top: 8px; font-size: 1rem;">Groep 5 · Geld · Tijd · Maten</p>
+    <div class="stars-bar">
+      <div class="score-badge">⭐ <span id="total-score">0</span> sterren</div>
+      <div class="score-badge" style="background: linear-gradient(135deg,#4FC3F7,#7C4DFF); color:white;">🏆 <span id="total-correct">0</span> goed</div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="nav-tabs">
+    <button class="tab-btn geld active" onclick="showSection('geld')">💰 Geld</button>
+    <button class="tab-btn tijd" onclick="showSection('tijd')">⏰ Tijd</button>
+    <button class="tab-btn maten" onclick="showSection('maten')">📏 Maten</button>
+  </nav>
+
+  <!-- ===== GELD SECTION ===== -->
+  <div id="sec-geld" class="section active">
+    <div class="section-header">
+      <h2 style="color: var(--yellow)">💰 Geld</h2>
+      <p>Leer rekenen met munten en biljetten!</p>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="geld-progress" style="width:0%"></div>
+    </div>
+
+    <!-- QUIZ GELD -->
+    <div class="game-card geld-card">
+      <div class="game-title">❓ Reken Quiz</div>
+      <div class="quiz-question" id="geld-question">Laden...</div>
+      <div class="quiz-options" id="geld-options"></div>
+      <div class="feedback" id="geld-feedback"></div>
+      <button class="next-btn geld-next" id="geld-next" onclick="nextGeldQuiz()" style="display:none">Volgende vraag →</button>
+    </div>
+
+    <!-- DRAG COINS -->
+    <div class="game-card geld-card">
+      <div class="game-title">🪙 Maak het bedrag!</div>
+      <p id="coin-target-text" style="text-align:center; font-size:1.3rem; font-weight:800; color:var(--yellow); margin-bottom:16px;">Maak: <span id="coin-target">€0,75</span></p>
+      <p style="font-size:0.85rem; color:#9E9EB8; text-align:center; margin-bottom:12px;">Sleep de munten naar het vakje 👇</p>
+      <div class="coins-area" id="coins-source">
+        <div class="coin c1" draggable="true" data-val="1" ondragstart="dragStart(event)">1 ct</div>
+        <div class="coin c2" draggable="true" data-val="2" ondragstart="dragStart(event)">2 ct</div>
+        <div class="coin c5" draggable="true" data-val="5" ondragstart="dragStart(event)">5 ct</div>
+        <div class="coin c10" draggable="true" data-val="10" ondragstart="dragStart(event)">10 ct</div>
+        <div class="coin c20" draggable="true" data-val="20" ondragstart="dragStart(event)">20 ct</div>
+        <div class="coin c50" draggable="true" data-val="50" ondragstart="dragStart(event)">50 ct</div>
+        <div class="coin c100" draggable="true" data-val="100" ondragstart="dragStart(event)">€1</div>
+        <div class="coin c200" draggable="true" data-val="200" ondragstart="dragStart(event)">€2</div>
+      </div>
+      <div class="drop-zone" id="coins-drop" ondrop="drop(event)" ondragover="dragOver(event)" ondragleave="dragLeave(event)">
+        <span class="drop-zone-label" id="drop-label">Sleep hier naartoe...</span>
+      </div>
+      <div class="total-display">Totaal: <span id="coin-total">0 ct</span></div>
+      <div style="display:flex; gap:12px; justify-content:center; margin-top:14px; flex-wrap:wrap;">
+        <button class="next-btn geld-next" onclick="checkCoins()">✅ Controleer!</button>
+        <button class="next-btn" style="background:rgba(255,255,255,0.1); color:var(--text);" onclick="resetCoins()">🔄 Reset</button>
+      </div>
+      <div class="feedback" id="coin-feedback"></div>
+    </div>
+  </div>
+
+  <!-- ===== TIJD SECTION ===== -->
+  <div id="sec-tijd" class="section">
+    <div class="section-header">
+      <h2 style="color: var(--blue)">⏰ Tijd</h2>
+      <p>Leer de klok lezen en met tijd rekenen!</p>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="tijd-progress" style="width:0%; background: linear-gradient(90deg, var(--blue), var(--purple))"></div>
+    </div>
+
+    <!-- CLOCK READING -->
+    <div class="game-card tijd-card">
+      <div class="game-title">🕐 Hoe laat is het?</div>
+      <div class="clock-container">
+        <canvas id="clockCanvas" width="200" height="200" style="border-radius:50%; box-shadow: 0 0 30px rgba(79,195,247,0.4);"></canvas>
+        <div class="clock-options" id="clock-options"></div>
+        <div class="feedback" id="clock-feedback"></div>
+        <button class="next-btn tijd-next" id="clock-next" onclick="nextClockQuiz()" style="display:none">Volgende klok →</button>
+      </div>
+    </div>
+
+    <!-- TIJD QUIZ -->
+    <div class="game-card tijd-card">
+      <div class="game-title">⏱️ Tijd Quiz</div>
+      <div class="quiz-question" id="tijd-question">Laden...</div>
+      <div class="quiz-options" id="tijd-options"></div>
+      <div class="feedback" id="tijd-feedback"></div>
+      <button class="next-btn tijd-next" id="tijd-next" onclick="nextTijdQuiz()" style="display:none">Volgende vraag →</button>
+    </div>
+  </div>
+
+  <!-- ===== MATEN SECTION ===== -->
+  <div id="sec-maten" class="section">
+    <div class="section-header">
+      <h2 style="color: var(--green)">📏 Maten</h2>
+      <p>Leer over lengte, gewicht en inhoud!</p>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="maten-progress" style="width:0%; background: linear-gradient(90deg, var(--green), var(--blue))"></div>
+    </div>
+
+    <!-- MATEN QUIZ -->
+    <div class="game-card maten-card">
+      <div class="game-title">📐 Maten Quiz</div>
+      <div class="quiz-question" id="maten-question">Laden...</div>
+      <div class="quiz-options" id="maten-options"></div>
+      <div class="feedback" id="maten-feedback"></div>
+      <button class="next-btn maten-next" id="maten-next" onclick="nextMatenQuiz()" style="display:none">Volgende vraag →</button>
+    </div>
+
+    <!-- SORTING GAME -->
+    <div class="game-card maten-card">
+      <div class="game-title">🔢 Sorteren – van klein naar groot!</div>
+      <p style="color:#9E9EB8; font-size:0.9rem; margin-bottom:16px;">Klik op de getallen in de goede volgorde (klein → groot)</p>
+      <div id="sort-items" style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-bottom:16px;"></div>
+      <div id="sort-order" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; min-height:50px; border:2px dashed rgba(105,240,174,0.3); border-radius:14px; padding:10px; margin-bottom:14px; align-items:center;">
+        <span style="color:rgba(105,240,174,0.4); font-size:0.85rem;">Jouw volgorde...</span>
+      </div>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="next-btn maten-next" onclick="checkSort()">✅ Controleer!</button>
+        <button class="next-btn" style="background:rgba(255,255,255,0.1); color:var(--text);" onclick="loadSort()">🔄 Nieuw spel</button>
+      </div>
+      <div class="feedback" id="sort-feedback"></div>
+    </div>
+  </div>
+
+</div><!-- end app -->
+
+<div class="confetti-container" id="confetti"></div>
+
+<script>
+// ===== STATE =====
+let totalScore = 0;
+let totalCorrect = 0;
+let geldQ = 0, tijdQ = 0, matenQ = 0, clockQ = 0;
+let geldRight = 0, tijdRight = 0, matenRight = 0, clockRight = 0;
+
+function updateScore(pts) {
+  totalScore += pts;
+  totalCorrect++;
+  document.getElementById('total-score').textContent = totalScore;
+  document.getElementById('total-correct').textContent = totalCorrect;
+}
+
+// ===== TAB SWITCHING =====
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelector('.tab-btn.' + id).classList.add('active');
+}
+
+// ===== CONFETTI =====
+function showConfetti() {
+  const c = document.getElementById('confetti');
+  c.innerHTML = '';
+  const colors = ['#FFD93D','#FF6B35','#FF4081','#4FC3F7','#69F0AE','#CE93D8'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.top = '-20px';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    p.style.animationDelay = Math.random() * 0.5 + 's';
+    p.style.transform = `rotate(${Math.random()*360}deg)`;
+    p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    c.appendChild(p);
+    setTimeout(() => p.remove(), 4000);
+  }
+}
+
+// ===== GELD QUIZ =====
+const geldQuestions = [
+  { q: "Hoeveel cent is €1,50?", opts: ["100 cent","150 cent","115 cent","160 cent"], ans: 1 },
+  { q: "Lisa heeft 3 munten van 20 cent. Hoeveel heeft ze?", opts: ["40 cent","50 cent","60 cent","80 cent"], ans: 2 },
+  { q: "Je koopt iets voor €2,30 en betaalt met €5. Hoeveel wisselgeld krijg je?", opts: ["€2,50","€2,70","€3,70","€1,70"], ans: 1 },
+  { q: "Welk biljet heeft de hoogste waarde?", opts: ["€5","€10","€20","€50"], ans: 3 },
+  { q: "Hoeveel munten van 50 cent heb je nodig voor €2?", opts: ["2","3","4","5"], ans: 2 },
+  { q: "Tim heeft €1,25. Hij geeft 75 cent uit. Hoeveel houdt hij over?", opts: ["40 cent","50 cent","60 cent","70 cent"], ans: 1 },
+  { q: "Wat zijn de Nederlandse munten die bestaan?", opts: ["1ct en 5ct","1ct, 2ct, 5ct, 10ct, 20ct, 50ct, €1 en €2","Alleen 50ct en €1","€1, €2 en €5"], ans: 1 },
+  { q: "5 munten van 20 cent = ...?", opts: ["€0,80","€1,00","€1,20","€0,90"], ans: 1 },
+];
+
+let geldIndex = 0;
+let shuffledGeld = [];
+
+function shuffleArray(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function loadGeldQuiz() {
+  shuffledGeld = shuffleArray(geldQuestions);
+  geldIndex = 0;
+  showGeldQ();
+}
+
+function showGeldQ() {
+  const q = shuffledGeld[geldIndex % shuffledGeld.length];
+  document.getElementById('geld-question').textContent = q.q;
+  const opts = document.getElementById('geld-options');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'quiz-btn';
+    b.textContent = o;
+    b.onclick = () => answerGeld(i, q.ans, b);
+    opts.appendChild(b);
+  });
+  document.getElementById('geld-feedback').textContent = '';
+  document.getElementById('geld-feedback').className = 'feedback';
+  document.getElementById('geld-next').style.display = 'none';
+  updateProgress('geld-progress', geldIndex, shuffledGeld.length);
+}
+
+function answerGeld(i, correct, btn) {
+  const btns = document.querySelectorAll('#geld-options .quiz-btn');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('geld-feedback');
+  if (i === correct) {
+    btn.classList.add('correct');
+    fb.textContent = '🎉 Super goed! +3 sterren!';
+    fb.className = 'feedback correct';
+    updateScore(3);
+    geldRight++;
+    showConfetti();
+  } else {
+    btn.classList.add('wrong');
+    btns[correct].classList.add('correct');
+    fb.textContent = '😅 Bijna! Het juiste antwoord was: ' + shuffledGeld[geldIndex % shuffledGeld.length].opts[correct];
+    fb.className = 'feedback wrong';
+  }
+  document.getElementById('geld-next').style.display = 'block';
+}
+
+function nextGeldQuiz() {
+  geldIndex++;
+  showGeldQ();
+}
+
+function updateProgress(id, idx, total) {
+  const pct = Math.min(100, Math.round((idx / total) * 100));
+  document.getElementById(id).style.width = pct + '%';
+}
+
+// ===== DRAG COINS =====
+let coinTargets = [75, 130, 55, 210, 85, 150, 65, 180];
+let coinTargetIdx = 0;
+let droppedCoins = [];
+
+function loadCoinTarget() {
+  const target = coinTargets[coinTargetIdx % coinTargets.length];
+  const euros = Math.floor(target / 100);
+  const cents = target % 100;
+  let display = '';
+  if (euros > 0) display = `€${euros},${String(cents).padStart(2,'0')}`;
+  else display = `${cents} cent`;
+  document.getElementById('coin-target').textContent = display;
+  droppedCoins = [];
+  document.getElementById('coins-drop').innerHTML = '<span class="drop-zone-label" id="drop-label">Sleep hier naartoe...</span>';
+  document.getElementById('coin-total').textContent = '0 ct';
+  document.getElementById('coin-feedback').textContent = '';
+  document.getElementById('coin-feedback').className = 'feedback';
+}
+
+let draggedVal = 0;
+let draggedClass = '';
+
+function dragStart(e) {
+  draggedVal = parseInt(e.target.dataset.val);
+  draggedClass = e.target.className;
+  e.dataTransfer.effectAllowed = 'copy';
+}
+
+function dragOver(e) {
+  e.preventDefault();
+  document.getElementById('coins-drop').classList.add('dragover');
+}
+
+function dragLeave(e) {
+  document.getElementById('coins-drop').classList.remove('dragover');
+}
+
+function drop(e) {
+  e.preventDefault();
+  document.getElementById('coins-drop').classList.remove('dragover');
+  const lbl = document.getElementById('drop-label');
+  if (lbl) lbl.remove();
+  droppedCoins.push(draggedVal);
+
+  const zone = document.getElementById('coins-drop');
+  const coin = document.createElement('div');
+  coin.className = draggedClass;
+  coin.style.cursor = 'pointer';
+  coin.title = 'Klik om te verwijderen';
+  const valDisplay = draggedVal >= 100 ? `€${draggedVal/100}` : `${draggedVal} ct`;
+  coin.textContent = valDisplay;
+  const idx = droppedCoins.length - 1;
+  coin.onclick = () => {
+    droppedCoins.splice(droppedCoins.indexOf(draggedVal), 1);
+    coin.remove();
+    updateCoinTotal();
+  };
+  zone.appendChild(coin);
+  updateCoinTotal();
+}
+
+function updateCoinTotal() {
+  const total = droppedCoins.reduce((a,b) => a+b, 0);
+  const euros = Math.floor(total / 100);
+  const cents = total % 100;
+  let display = '';
+  if (euros > 0) display = `€${euros},${String(cents).padStart(2,'0')}`;
+  else display = `${total} ct`;
+  document.getElementById('coin-total').textContent = display;
+}
+
+function checkCoins() {
+  const target = coinTargets[coinTargetIdx % coinTargets.length];
+  const total = droppedCoins.reduce((a,b) => a+b, 0);
+  const fb = document.getElementById('coin-feedback');
+  if (total === target) {
+    fb.textContent = '🎉 Geweldig! Precies het goede bedrag! +5 sterren!';
+    fb.className = 'feedback correct';
+    updateScore(5);
+    showConfetti();
+    coinTargetIdx++;
+    setTimeout(loadCoinTarget, 2000);
+  } else if (total > target) {
+    fb.textContent = `😅 Te veel! Je hebt ${total - target} cent teveel. Probeer opnieuw!`;
+    fb.className = 'feedback wrong';
+  } else {
+    fb.textContent = `💡 Bijna! Je hebt nog ${target - total} cent nodig!`;
+    fb.className = 'feedback wrong';
+  }
+}
+
+function resetCoins() {
+  loadCoinTarget();
+}
+
+// ===== CLOCK QUIZ =====
+const clockTimes = [
+  [3,0], [6,0], [9,0], [12,0],
+  [3,30], [6,30], [7,15], [10,45],
+  [2,15], [4,45], [8,30], [11,15],
+  [1,0], [5,0], [2,30], [7,0],
+];
+
+let clockIdx = 0;
+let currentClockTime = [0,0];
+
+function drawClock(hours, minutes) {
+  const canvas = document.getElementById('clockCanvas');
+  const ctx = canvas.getContext('2d');
+  const cx = 100, cy = 100, r = 90;
+  
+  ctx.clearRect(0, 0, 200, 200);
+  
+  // Background
+  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+  grad.addColorStop(0, '#1E3A5F');
+  grad.addColorStop(1, '#0D1B2A');
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.strokeStyle = '#4FC3F7';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  
+  // Hour marks
+  for (let i = 0; i < 12; i++) {
+    const angle = (i / 12) * Math.PI * 2 - Math.PI/2;
+    const x1 = cx + Math.cos(angle) * 75;
+    const y1 = cy + Math.sin(angle) * 75;
+    const x2 = cx + Math.cos(angle) * 85;
+    const y2 = cy + Math.sin(angle) * 85;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = i % 3 === 0 ? 3 : 1;
+    ctx.stroke();
+  }
+  
+  // Numbers
+  ctx.font = 'bold 13px Fredoka One, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  [12,1,2,3,4,5,6,7,8,9,10,11].forEach((n, i) => {
+    const angle = (i / 12) * Math.PI * 2 - Math.PI/2;
+    const x = cx + Math.cos(angle) * 63;
+    const y = cy + Math.sin(angle) * 63;
+    ctx.fillText(n, x, y);
+  });
+  
+  // Minute marks
+  for (let i = 0; i < 60; i++) {
+    const angle = (i / 60) * Math.PI * 2 - Math.PI/2;
+    const x1 = cx + Math.cos(angle) * 80;
+    const y1 = cy + Math.sin(angle) * 80;
+    const x2 = cx + Math.cos(angle) * 85;
+    const y2 = cy + Math.sin(angle) * 85;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  
+  // Hour hand
+  const hourAngle = ((hours % 12) + minutes/60) / 12 * Math.PI * 2 - Math.PI/2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(hourAngle) * 50, cy + Math.sin(hourAngle) * 50);
+  ctx.strokeStyle = '#E8EAF6';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  
+  // Minute hand
+  const minAngle = minutes / 60 * Math.PI * 2 - Math.PI/2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(minAngle) * 70, cy + Math.sin(minAngle) * 70);
+  ctx.strokeStyle = '#4FC3F7';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  
+  // Center dot
+  ctx.beginPath();
+  ctx.arc(cx, cy, 6, 0, Math.PI*2);
+  ctx.fillStyle = '#FFD93D';
+  ctx.fill();
+}
+
+function formatTime(h, m) {
+  return `${h}:${String(m).padStart(2,'0')}`;
+}
+
+function loadClockQuiz() {
+  const shuffled = shuffleArray(clockTimes);
+  currentClockTime = shuffled[0];
+  const [h, m] = currentClockTime;
+  drawClock(h, m);
+  
+  // Generate 3 wrong options
+  const correct = formatTime(h, m);
+  const wrongTimes = shuffled.slice(1, 4).map(t => formatTime(t[0], t[1]));
+  const allOpts = shuffleArray([correct, ...wrongTimes]);
+  
+  const optsDiv = document.getElementById('clock-options');
+  optsDiv.innerHTML = '';
+  allOpts.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'clock-opt-btn';
+    b.textContent = opt;
+    b.onclick = () => answerClock(opt, correct, b);
+    optsDiv.appendChild(b);
+  });
+  document.getElementById('clock-feedback').textContent = '';
+  document.getElementById('clock-feedback').className = 'feedback';
+  document.getElementById('clock-next').style.display = 'none';
+}
+
+function answerClock(selected, correct, btn) {
+  const btns = document.querySelectorAll('#clock-options .clock-opt-btn');
+  btns.forEach(b => { 
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add('correct');
+  });
+  const fb = document.getElementById('clock-feedback');
+  if (selected === correct) {
+    btn.classList.add('correct');
+    fb.textContent = '🎉 Juist! De klok staat op ' + correct + '. +3 sterren!';
+    fb.className = 'feedback correct';
+    updateScore(3);
+    showConfetti();
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = '😅 Niet helemaal! De klok stond op ' + correct;
+    fb.className = 'feedback wrong';
+  }
+  document.getElementById('clock-next').style.display = 'block';
+}
+
+function nextClockQuiz() { loadClockQuiz(); }
+
+// ===== TIJD QUIZ =====
+const tijdQuestions = [
+  { q: "Hoeveel minuten zitten er in 1 uur?", opts: ["30","45","60","100"], ans: 2 },
+  { q: "Hoeveel uur heeft een dag?", opts: ["12","24","48","36"], ans: 1 },
+  { q: "De film begint om 14:00 en duurt 2 uur. Wanneer eindigt hij?", opts: ["15:00","16:00","16:30","15:30"], ans: 1 },
+  { q: "Hoeveel seconden zitten er in 1 minuut?", opts: ["30","100","60","120"], ans: 2 },
+  { q: "Het is nu 10:15. Over 45 minuten is het...?", opts: ["10:45","11:00","10:55","11:05"], ans: 1 },
+  { q: "Hoeveel dagen heeft een week?", opts: ["5","6","7","8"], ans: 2 },
+  { q: "Lena gaat om half 3 naar school. Hoe schrijf je dit?", opts: ["2:30","3:30","14:30","14:00"], ans: 0 },
+  { q: "Hoeveel minuten is een kwartier?", opts: ["10","15","20","30"], ans: 1 },
+];
+let tijdIndex = 0;
+let shuffledTijd = [];
+
+function loadTijdQuiz() {
+  shuffledTijd = shuffleArray(tijdQuestions);
+  tijdIndex = 0;
+  showTijdQ();
+}
+
+function showTijdQ() {
+  const q = shuffledTijd[tijdIndex % shuffledTijd.length];
+  document.getElementById('tijd-question').textContent = q.q;
+  const opts = document.getElementById('tijd-options');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'quiz-btn';
+    b.textContent = o;
+    b.onclick = () => answerTijd(i, q.ans, b);
+    opts.appendChild(b);
+  });
+  document.getElementById('tijd-feedback').textContent = '';
+  document.getElementById('tijd-feedback').className = 'feedback';
+  document.getElementById('tijd-next').style.display = 'none';
+  updateProgress('tijd-progress', tijdIndex, shuffledTijd.length);
+}
+
+function answerTijd(i, correct, btn) {
+  const btns = document.querySelectorAll('#tijd-options .quiz-btn');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('tijd-feedback');
+  if (i === correct) {
+    btn.classList.add('correct');
+    fb.textContent = '🕐 Super! Goed gedaan! +3 sterren!';
+    fb.className = 'feedback correct';
+    updateScore(3);
+    showConfetti();
+  } else {
+    btn.classList.add('wrong');
+    btns[correct].classList.add('correct');
+    fb.textContent = '😅 Bijna! Het juiste antwoord was: ' + shuffledTijd[tijdIndex % shuffledTijd.length].opts[correct];
+    fb.className = 'feedback wrong';
+  }
+  document.getElementById('tijd-next').style.display = 'block';
+}
+
+function nextTijdQuiz() {
+  tijdIndex++;
+  showTijdQ();
+}
+
+// ===== MATEN QUIZ =====
+const matenQuestions = [
+  { q: "Hoeveel centimeter is 1 meter?", opts: ["10 cm","100 cm","1000 cm","50 cm"], ans: 1 },
+  { q: "Hoeveel gram is 1 kilogram?", opts: ["100 g","500 g","1000 g","2000 g"], ans: 2 },
+  { q: "Hoeveel milliliter zit er in 1 liter?", opts: ["100 ml","500 ml","750 ml","1000 ml"], ans: 3 },
+  { q: "Een auto is ongeveer...?", opts: ["4 mm lang","4 cm lang","4 meter lang","4 km lang"], ans: 2 },
+  { q: "Hoeveel meter is 250 centimeter?", opts: ["2,5 m","25 m","0,25 m","25,0 m"], ans: 0 },
+  { q: "Een suikerklontje weegt ongeveer...?", opts: ["1 gram","1 kilogram","100 gram","10 gram"], ans: 0 },
+  { q: "Hoeveel centiliter heeft een fles van 1 liter?", opts: ["10 cl","100 cl","50 cl","1000 cl"], ans: 1 },
+  { q: "2 km = ... meter?", opts: ["200 m","20 m","2000 m","20000 m"], ans: 2 },
+  { q: "Hoeveel mm is 5 cm?", opts: ["5 mm","15 mm","50 mm","500 mm"], ans: 2 },
+  { q: "Een schooltas weegt zo'n...?", opts: ["300 gram","3 kg","30 kg","0,3 gram"], ans: 1 },
+];
+let matenIndex = 0;
+let shuffledMaten = [];
+
+function loadMatenQuiz() {
+  shuffledMaten = shuffleArray(matenQuestions);
+  matenIndex = 0;
+  showMatenQ();
+}
+
+function showMatenQ() {
+  const q = shuffledMaten[matenIndex % shuffledMaten.length];
+  document.getElementById('maten-question').textContent = q.q;
+  const opts = document.getElementById('maten-options');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'quiz-btn';
+    b.textContent = o;
+    b.onclick = () => answerMaten(i, q.ans, b);
+    opts.appendChild(b);
+  });
+  document.getElementById('maten-feedback').textContent = '';
+  document.getElementById('maten-feedback').className = 'feedback';
+  document.getElementById('maten-next').style.display = 'none';
+  updateProgress('maten-progress', matenIndex, shuffledMaten.length);
+}
+
+function answerMaten(i, correct, btn) {
+  const btns = document.querySelectorAll('#maten-options .quiz-btn');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('maten-feedback');
+  if (i === correct) {
+    btn.classList.add('correct');
+    fb.textContent = '📏 Fantastisch! +3 sterren!';
+    fb.className = 'feedback correct';
+    updateScore(3);
+    showConfetti();
+  } else {
+    btn.classList.add('wrong');
+    btns[correct].classList.add('correct');
+    fb.textContent = '😅 Bijna! Het juiste antwoord was: ' + shuffledMaten[matenIndex % shuffledMaten.length].opts[correct];
+    fb.className = 'feedback wrong';
+  }
+  document.getElementById('maten-next').style.display = 'block';
+}
+
+function nextMatenQuiz() {
+  matenIndex++;
+  showMatenQ();
+}
+
+// ===== SORT GAME =====
+const sortSets = [
+  { items: ['3 km', '300 m', '3 cm', '3 mm'], values: [3000000, 300, 3, 0.3], unit: 'lengte' },
+  { items: ['2 kg', '200 g', '20 g', '2 g'], values: [2000, 200, 20, 2], unit: 'gewicht' },
+  { items: ['5 L', '500 ml', '50 cl', '5 dl'], values: [5000, 500, 500, 500], unit: 'inhoud',
+    realValues: [5000, 500, 500, 500],
+    sorted: ['5 dl', '50 cl', '500 ml', '5 L'] // same! actually 5dl=500ml=50cl just for display
+  },
+  { items: ['1 km', '100 m', '10 m', '1 m'], values: [1000000, 10000, 1000, 100], unit: 'lengte' },
+  { items: ['5 kg', '500 g', '50 g', '5 g'], values: [5000, 500, 50, 5], unit: 'gewicht' },
+];
+let sortSet = null;
+let sortClicked = [];
+
+function loadSort() {
+  sortSet = shuffleArray(sortSets)[0];
+  const shuffledItems = shuffleArray(sortSet.items.map((item, i) => ({ item, val: sortSet.values[i] })));
+  
+  const itemsDiv = document.getElementById('sort-items');
+  itemsDiv.innerHTML = '';
+  sortClicked = [];
+  
+  shuffledItems.forEach(({ item }) => {
+    const b = document.createElement('button');
+    b.className = 'quiz-btn';
+    b.textContent = item;
+    b.style.padding = '12px 20px';
+    b.style.borderRadius = '14px';
+    b.onclick = () => clickSortItem(item, b);
+    itemsDiv.appendChild(b);
+  });
+  
+  document.getElementById('sort-order').innerHTML = '<span style="color:rgba(105,240,174,0.4); font-size:0.85rem;">Jouw volgorde...</span>';
+  document.getElementById('sort-feedback').textContent = '';
+  document.getElementById('sort-feedback').className = 'feedback';
+}
+
+function clickSortItem(item, btn) {
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.style.opacity = '0.4';
+  sortClicked.push(item);
+  
+  const orderDiv = document.getElementById('sort-order');
+  if (sortClicked.length === 1) orderDiv.innerHTML = '';
+  
+  const chip = document.createElement('div');
+  chip.style.cssText = 'background: rgba(105,240,174,0.15); border: 2px solid rgba(105,240,174,0.4); border-radius:12px; padding:8px 16px; font-weight:700; color:var(--green); font-size:0.95rem;';
+  chip.textContent = sortClicked.length + '. ' + item;
+  orderDiv.appendChild(chip);
+}
+
+function checkSort() {
+  const fb = document.getElementById('sort-feedback');
+  if (sortClicked.length < sortSet.items.length) {
+    fb.textContent = '⚠️ Klik op alle getallen eerst!';
+    fb.className = 'feedback wrong';
+    return;
+  }
+  
+  // Sort correct order (small to large)
+  const correct = sortSet.items.map((item, i) => ({ item, val: sortSet.values[i] }))
+    .sort((a, b) => a.val - b.val).map(x => x.item);
+  
+  const isCorrect = sortClicked.every((item, i) => item === correct[i]);
+  
+  if (isCorrect) {
+    fb.textContent = '🎉 Briljant! De juiste volgorde! +5 sterren!';
+    fb.className = 'feedback correct';
+    updateScore(5);
+    showConfetti();
+  } else {
+    fb.textContent = '😅 Niet helemaal! De goede volgorde was: ' + correct.join(' → ');
+    fb.className = 'feedback wrong';
+  }
+}
+
+// ===== INIT =====
+loadGeldQuiz();
+loadCoinTarget();
+loadClockQuiz();
+loadTijdQuiz();
+loadMatenQuiz();
+loadSort();
+</script>
+</body>
+</html>
